@@ -4,7 +4,7 @@ export const portfolio = {
     role: "Full Stack Web Developer",
     location: "Kalyan, Maharashtra, India",
     email: "bhavaninehra@gmail.com",
-    resumeHref: "/Bhavani_Nehra_9892603731_9Feb26.pdf",
+    resumeHref: "/Bhavani_Nehra_9892603731.pdf",
     headline: "I turn messy business workflows into products people trust.",
     subheadline:
       "Full-stack developer blending product thinking, interface design, and system building to turn offline chaos into clear digital experiences.",
@@ -66,15 +66,75 @@ export const portfolio = {
   ],
   projects: [
     {
-      id: "mms-water-diviners",
+      id: "giantzfly-exim",
       index: "01",
+      name: "Giantzfly Exim LLP",
+      label: "B2B export catalog and quote platform",
+      timeframe: "2026",
+      status: "Launching soon",
+      tagline: "Export catalog and quote platform for an Indian spice and food exporter.",
+      hook: "An India-based export startup had certified products, real buyers in the Gulf and South Asia, and no way for an importer to browse a catalogue and ask for a quote. The brief was a trade-grade site, not a retail store.",
+      summary:
+        "Built the export catalogue and quote-request website for Giantzfly Exim LLP: 85 products across nine categories, a quote cart instead of a shopping cart, validated enquiry flows delivered by email and WhatsApp, a certificate gallery, an export-markets map, and a Sanity CMS the team manages on its own.",
+      preview: "/previews/giantzfly.webp",
+      previewAlt:
+        "Giantzfly Exim LLP homepage with the headline From Indian Origins to Global Markets, an export routes map from Mumbai to seven markets, and shipping containers.",
+      stack: [
+        "Next.js 16",
+        "React 19",
+        "TypeScript",
+        "Sanity CMS",
+        "Brevo",
+        "Tailwind CSS",
+        "Framer Motion",
+        "GSAP",
+        "Vercel",
+      ],
+      liveUrl: "https://giantzfly.com",
+      metrics: [
+        { value: "85", label: "export products cataloged" },
+        { value: "9", label: "product categories" },
+        { value: "7", label: "target export markets" },
+      ],
+      problem: [
+        "The company exports Indian spices, sprouted atta, dehydrated fruits and makhana to importers, distributors and supermarket buyers, but buyers had nowhere to check grades, MOQs, packaging and certifications before writing in.",
+        "A normal store would have been the wrong tool: there are no payments and no buyer accounts. Every sale starts as a negotiated trade enquiry.",
+      ],
+      thinking: [
+        "Treated the site as a sales-support tool for overseas trade buyers. Every product shows grade, origin, MOQ, packaging and certifications, so a buyer can qualify a product in seconds.",
+        "Replaced the shopping cart with a quote cart: buyers add products, set quantities with the minimum order enforced, and send one enquiry. Email and WhatsApp are the conversion channels.",
+      ],
+      system: [
+        "Product catalogue with 85 products in nine categories, with per-kg pricing where available, plus category and product pages built on the Next.js App Router.",
+        "Quote cart with server-side validated enquiry and newsletter forms, delivered through the Brevo transactional email API.",
+        "Sanity Studio embedded at /studio so the team edits products, certificates, reviews and contact details, with changes live in about a minute.",
+        "Certificate gallery for IEC, FSSAI, GST, ICEGATE, Udyam and RCMC using redacted public copies, and an interactive d3-geo map of export markets with entry notes.",
+        "Offline fallback: if Sanity is not configured, the site serves the local catalogue, certificates and contact defaults.",
+      ],
+      impact: [
+        "Gives the company a credible, compliance-forward storefront for importers in the UAE, Saudi Arabia, Oman, Singapore, Sri Lanka, Nepal and Bangladesh.",
+        "The team can add products, update pricing and publish certificates without a developer. The site launches alongside the startup.",
+      ],
+      architecture: [
+        "Catalogue layer: nine categories, 85 products, MOQ, grade and certification data on every card",
+        "Quote cart replaces checkout: quantities, minimum orders, one enquiry",
+        "Brevo email and WhatsApp deliver enquiries to the sales team",
+        "Sanity CMS with a local-data fallback keeps the site running and editable",
+      ],
+      insight:
+        "This project showed that a B2B site wins on trust and speed of qualification: the right data on every product card and a quote flow that matches how trade actually works.",
+    },
+    {
+      id: "mms-water-diviners",
+      index: "02",
       name: "M.M.S Water Diviners",
       label: "Business website with CMS",
+      tagline: "A scroll-driven website and owner-run CMS for a groundwater survey business.",
       timeframe: "Feb 2026",
       hook: "A geophysical water survey expert with 10 years of field credibility had no digital presence. The challenge was to build a site that earned trust before a single call was made.",
       summary:
         "Designed and built a full-stack marketing website for a groundwater survey business, featuring a scroll-driven animated hero, owner-controlled CMS, live customer reviews, and SEO infrastructure — turning a word-of-mouth operation into a credible digital service.",
-      preview: "/previews/mmswaterdiviners.png",
+      preview: "/previews/mmswaterdiviners.webp",
       previewAlt:
         "A professional website for a geophysical water survey company with animated hero, services section, and contact interface.",
       stack: [
@@ -121,14 +181,15 @@ export const portfolio = {
     },
     {
       id: "trio-eyewear",
-      index: "02",
+      index: "03",
       name: "Trio Eyewear",
       label: "E-commerce showcase with admin CMS",
+      tagline: "A full e-commerce showcase and admin panel, shipped in one week.",
       timeframe: "Nov 2025",
       hook: "A sunglasses retailer had a physical store full of premium frames but no way to show them online. The brief was to build something that looked and felt like a real e-commerce store — without checkout.",
       summary:
         "Designed and developed a full e-commerce showcase website for a sunglasses brand, featuring animated product browsing, gender and frame-type filtering, promotional banners, and an admin panel for complete inventory and content management — shipped in under one week.",
-      preview: "/previews/trio-eyewear.png",
+      preview: "/previews/trio-eyewear.webp",
       previewAlt:
         "A premium eyewear e-commerce website with animated hero, gender category cards, frame type filters, and a product showcase grid.",
       stack: [
@@ -176,14 +237,15 @@ export const portfolio = {
     },
     {
       id: "sanjeevani",
-      index: "02",
+      index: "04",
       name: "Sanjeevani Service",
       label: "Operations dashboard",
+      tagline: "Twenty years of paper operations moved into one live dashboard.",
       timeframe: "July 2025 - August 2025",
       hook: "A service business ran for 20 years on paper. The challenge was to digitize operations without breaking the team's habits.",
       summary:
         "Built a role-aware service management dashboard that connected clients, reminders, expenses, labour, invoices, and property timelines into one operating system.",
-      preview: "/previews/sanjeevani-dashboard.png",
+      preview: "/previews/sanjeevani-dashboard.webp",
       previewAlt:
         "A dashboard interface for service management with clients, reminders, invoices, and operational metrics.",
       stack: ["Next.js", "MongoDB", "API", "App Router", "Responsive UI"],
@@ -220,14 +282,16 @@ export const portfolio = {
     },
     {
       id: "omg-store",
-      index: "04",
+      index: "05",
       name: "OMG Store E-Commerce",
       label: "E-commerce platform",
       timeframe: "November 2024 - March 2025",
+      status: "Rebuilding",
+      tagline: "A mobile-first storefront that replaced selling through DMs.",
       hook: "A clothing brand had demand on social, but no store to capture it. The brief was simple: turn attention into a buying experience.",
       summary:
         "Designed and developed a full-stack storefront that helped the brand shift from manual DM selling to a polished digital commerce channel.",
-      preview: "/previews/omg-store.png",
+      preview: "/previews/omg-store.webp",
       previewAlt:
         "A modern ecommerce interface showing product collections, shopping actions, and a mobile checkout preview.",
       stack: [
@@ -237,7 +301,6 @@ export const portfolio = {
         "REST APIs",
         "Responsive Design",
       ],
-      liveUrl: "https://omg-store27.vercel.app/",
       metrics: [
         { value: "35%", label: "engagement lift" },
         { value: "4 mo", label: "from brief to launch" },
@@ -269,9 +332,10 @@ export const portfolio = {
     },
     {
       id: "robokart",
-      index: "05",
+      index: "06",
       name: "Robokart Training Labs",
       label: "Technical training program",
+      tagline: "Four-day robotics workshops for rooms of 60 to 100 students.",
       timeframe: "August 2024",
       hook: "Teaching 60-100 students at a time required more than technical knowledge. It required pacing, clarity, and energy.",
       summary:
@@ -323,7 +387,7 @@ export const portfolio = {
       proof:
         "M.M.S Water Diviners ships with a NextAuth-protected CMS so the owner manages content, reviews, and media independently.",
       relatedProject: "M.M.S Water Diviners",
-      preview: "/previews/mmswaterdiviners.png",
+      preview: "/previews/mmswaterdiviners.webp",
       tags: ["CMS", "NextAuth", "Admin dashboard"],
     },
     {
@@ -333,7 +397,7 @@ export const portfolio = {
       proof:
         "Trio Eyewear went from brief to deployed e-commerce showcase in under one week, with admin panel, animations, and mobile responsiveness all included.",
       relatedProject: "Trio Eyewear",
-      preview: "/previews/trio-eyewear.png",
+      preview: "/previews/trio-eyewear.webp",
       tags: ["Fast delivery", "Framer Motion", "Admin CMS"],
     },
     {
@@ -388,6 +452,15 @@ export const portfolio = {
     },
   ],
   experience: [
+    {
+      timeframe: "2026",
+      role: "Freelance Full Stack Developer",
+      company: "Giantzfly Exim LLP",
+      built:
+        "Built a B2B export catalogue and quote-request website with 85 products, a quote cart, validated enquiry flows, a certificate gallery and a Sanity CMS.",
+      changed:
+        "An export startup gets a trade-grade storefront for overseas buyers, launching with the business.",
+    },
     {
       timeframe: "2025",
       role: "Freelance Full Stack Developer",

@@ -43,3 +43,5 @@ next-env.d.ts
 REPO_CONTEXT.txt
 all_changes.patch
 DEBUG_SMART.txt
+# raw profile photo sources
+enhance_*

@@ -1,11 +1,12 @@
 "use client";
 
+import { CheckCircle, DownloadSimple, PaperPlaneTilt } from "@phosphor-icons/react";
 import { useState } from "react";
-import styles from "@/app/page.module.css";
+import styles from "./site.module.css";
 
 const INITIAL = { name: "", email: "", company: "", message: "" };
 
-export function ContactForm({ email, resumeHref }) {
+export function ContactForm({ resumeHref }) {
   const [form, setForm] = useState(INITIAL);
   const [status, setStatus] = useState("idle"); // idle | loading | success | error
   const [errorMsg, setErrorMsg] = useState("");
@@ -26,13 +27,8 @@ export function ContactForm({ email, resumeHref }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-
       const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || "Something went wrong.");
-      }
-
+      if (!res.ok) throw new Error(data.error || "Something went wrong.");
       setStatus("success");
       setForm(INITIAL);
     } catch (err) {
@@ -41,211 +37,65 @@ export function ContactForm({ email, resumeHref }) {
     }
   };
 
-  /* ── Success state ── */
   if (status === "success") {
     return (
-      <div className={styles.contactPanel}>
-        <div className={styles.contactSuccess}>
-          <div className={styles.contactSuccessIcon}>✦</div>
-          <h3>Message sent.</h3>
-          <p>
-            Bhavani will get back to you soon. In the meantime, feel free to
-            look at the live build or download the resume.
-          </p>
-          <div className={styles.contactSuccessLinks}>
-            <a
-              href="https://omg-store27.vercel.app/"
-              target="_blank"
-              rel="noreferrer"
-              className={styles.inlineAction}
-            >
-              Live commerce build
-            </a>
-            <a href={resumeHref} className={styles.inlineAction} download>
-              Resume PDF
-            </a>
-          </div>
-          <button
-            className={styles.secondaryButton}
-            onClick={() => setStatus("idle")}
-            style={{ marginTop: "1.5rem" }}
-          >
-            Send another message
+      <div className={styles.formPanel} role="status">
+        <CheckCircle size={40} weight="fill" className={styles.okIcon} aria-hidden="true" />
+        <h3 className={styles.okTitle}>Message sent.</h3>
+        <p className={styles.okCopy}>
+          Thanks for writing. Bhavani will reply soon. While you wait, the
+          resume is a good place to start.
+        </p>
+        <div className={styles.formActions}>
+          <a href={resumeHref} className={styles.ghost} download>
+            Resume
+            <DownloadSimple size={18} weight="bold" aria-hidden="true" />
+          </a>
+          <button type="button" className={styles.ghost} onClick={() => setStatus("idle")}>
+            Send another
           </button>
         </div>
       </div>
     );
   }
 
-  /* ── Form state ── */
+  const busy = status === "loading";
+
   return (
-    <div className={styles.contactPanel}>
-      <form className={styles.contactForm} onSubmit={handleSubmit} noValidate>
-        <div className={styles.contactField}>
-          <label htmlFor="name">Your name</label>
-          <input
-            id="name"
-            name="name"
-            type="text"
-            value={form.name}
-            onChange={handleChange}
-            placeholder="What should Bhavani call you?"
-            required
-            disabled={status === "loading"}
-          />
-        </div>
-        <div className={styles.contactField}>
-          <label htmlFor="email">Your Email</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            value={form.email}
-            onChange={handleChange}
-            placeholder="Your Email for Contact?"
-            required
-            disabled={status === "loading"}
-          />
-        </div>
-        <div className={styles.contactField}>
-          <label htmlFor="company">Company or project</label>
-          <input
-            id="company"
-            name="company"
-            type="text"
-            value={form.company}
-            onChange={handleChange}
-            placeholder="Team, product, or opportunity"
-            disabled={status === "loading"}
-          />
-        </div>
+    <form className={styles.formPanel} onSubmit={handleSubmit} noValidate>
+      <div className={styles.field}>
+        <label htmlFor="name">Name</label>
+        <input id="name" name="name" type="text" autoComplete="name" value={form.name} onChange={handleChange} placeholder="Your name" required disabled={busy} />
+      </div>
+      <div className={styles.field}>
+        <label htmlFor="email">Email</label>
+        <input id="email" name="email" type="email" autoComplete="email" value={form.email} onChange={handleChange} placeholder="you@company.com" required disabled={busy} />
+      </div>
+      <div className={styles.field}>
+        <label htmlFor="company">Company or project (optional)</label>
+        <input id="company" name="company" type="text" autoComplete="organization" value={form.company} onChange={handleChange} placeholder="Team, product or role" disabled={busy} />
+      </div>
+      <div className={styles.field}>
+        <label htmlFor="message">What are you building?</label>
+        <textarea id="message" name="message" rows={4} value={form.message} onChange={handleChange} placeholder="The challenge, the role or the idea." required disabled={busy} />
+      </div>
 
-        <div className={styles.contactField}>
-          <label htmlFor="message">What are you building?</label>
-          <textarea
-            id="message"
-            name="message"
-            rows="5"
-            value={form.message}
-            onChange={handleChange}
-            placeholder="Share the challenge, role, or idea."
-            required
-            disabled={status === "loading"}
-          />
-        </div>
+      {status === "error" && (
+        <p className={styles.formError} role="alert">
+          {errorMsg || "Failed to send. Try again."}
+        </p>
+      )}
 
-        {status === "error" && (
-          <p className={styles.contactError}>
-            ⚠ {errorMsg || "Failed to send. Try again."}
-          </p>
-        )}
-
-        <div className={styles.contactActions}>
-          <button
-            type="submit"
-            className={styles.primaryButton}
-            disabled={status === "loading"}
-            aria-busy={status === "loading"}
-          >
-            {status === "loading" ? (
-              <span className={styles.contactSpinner} aria-label="Sending…" />
-            ) : (
-              "Start the conversation"
-            )}
-          </button>
-          <a href={resumeHref} className={styles.secondaryButton} download>
-            Download resume
-          </a>
-        </div>
-      </form>
-    </div>
+      <div className={styles.formActions}>
+        <button type="submit" className={styles.primary} disabled={busy} aria-busy={busy}>
+          {busy ? "Sending" : "Send message"}
+          {!busy && <PaperPlaneTilt size={18} weight="bold" aria-hidden="true" />}
+        </button>
+        <a href={resumeHref} className={styles.ghost} download>
+          Resume
+          <DownloadSimple size={18} weight="bold" aria-hidden="true" />
+        </a>
+      </div>
+    </form>
   );
 }
-
-// "use client";
-
-// import { useState } from "react";
-// import styles from "@/app/page.module.css";
-
-// export function ContactForm({ email, resumeHref }) {
-//   const [form, setForm] = useState({
-//     name: "",
-//     company: "",
-//     message: "",
-//   });
-
-//   const handleChange = (event) => {
-//     const { name, value } = event.target;
-//     setForm((current) => ({ ...current, [name]: value }));
-//   };
-
-//   const handleSubmit = (event) => {
-//     event.preventDefault();
-
-//     const subject = `Portfolio inquiry from ${form.name || "a potential collaborator"}`;
-//     const body = [
-//       form.company ? `Company / project: ${form.company}` : "",
-//       "",
-//       form.message || "Hi Bhavani, I'd love to talk about a role or project.",
-//       "",
-//       form.name ? `From: ${form.name}` : "",
-//     ]
-//       .filter(Boolean)
-//       .join("\n");
-
-//     window.location.href = `mailto:${email}?subject=${encodeURIComponent(
-//       subject,
-//     )}&body=${encodeURIComponent(body)}`;
-//   };
-
-//   return (
-//     <div className={styles.contactPanel}>
-//       <form className={styles.contactForm} onSubmit={handleSubmit}>
-//         <div className={styles.contactField}>
-//           <label htmlFor="name">Your name</label>
-//           <input
-//             id="name"
-//             name="name"
-//             type="text"
-//             value={form.name}
-//             onChange={handleChange}
-//             placeholder="What should Bhavani call you?"
-//           />
-//         </div>
-
-//         <div className={styles.contactField}>
-//           <label htmlFor="company">Company or project</label>
-//           <input
-//             id="company"
-//             name="company"
-//             type="text"
-//             value={form.company}
-//             onChange={handleChange}
-//             placeholder="Team, product, or opportunity"
-//           />
-//         </div>
-
-//         <div className={styles.contactField}>
-//           <label htmlFor="message">What are you building?</label>
-//           <textarea
-//             id="message"
-//             name="message"
-//             rows="5"
-//             value={form.message}
-//             onChange={handleChange}
-//             placeholder="Share the challenge, role, or idea."
-//           />
-//         </div>
-
-//         <div className={styles.contactActions}>
-//           <button type="submit" className={styles.primaryButton}>
-//             Start the conversation
-//           </button>
-//           <a href={resumeHref} className={styles.secondaryButton} download>
-//             Download resume
-//           </a>
-//         </div>
-//       </form>
-//     </div>
-//   );
-// }

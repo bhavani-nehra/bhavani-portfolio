@@ -1,199 +1,269 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
 import {
-  startTransition,
-  useDeferredValue,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import styles from "@/app/page.module.css";
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+import { useRef, useState } from "react";
+import { Pager } from "./Pager";
+import styles from "./work.module.css";
+
+const EASE = [0.16, 1, 0.3, 1];
+const CASE_TABS = [
+  { key: "problem", label: "Problem" },
+  { key: "build", label: "Build" },
+  { key: "result", label: "Result" },
+];
+
+function caseContent(project, tab) {
+  if (tab === "problem") return project.problem;
+  if (tab === "build") return project.system.slice(0, 3);
+  return project.impact;
+}
 
 export function ProjectShowcase({ projects }) {
-  const articleRefs = useRef([]);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const activeProject = projects[activeIndex];
-  const ticking = useRef(false);
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (ticking.current) return;
+  const reduce = useReducedMotion();
+  const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [caseTab, setCaseTab] = useState("problem");
+  const [touched, setTouched] = useState(false);
+  const project = projects[index];
 
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort(
-            (a, b) => a.boundingClientRect.top - b.boundingClientRect.top,
-          )[0];
+  const stageRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: stageRef,
+    offset: ["start end", "end start"],
+  });
+  const parallax = useTransform(scrollYProgress, [0, 1], [18, -18]);
 
-        if (!visible) return;
+  // Pointer tilt for the preview frame (desktop mouse only).
+  const px = useMotionValue(0);
+  const py = useMotionValue(0);
+  const tiltX = useSpring(useTransform(py, [-0.5, 0.5], [4, -4]), {
+    stiffness: 120,
+    damping: 18,
+  });
+  const tiltY = useSpring(useTransform(px, [-0.5, 0.5], [-5, 5]), {
+    stiffness: 120,
+    damping: 18,
+  });
 
-        ticking.current = true;
+  const select = (next) => {
+    if (next === index) return;
+    setTouched(true);
+    setDirection(next > index ? 1 : -1);
+    setIndex(next);
+    setCaseTab("problem");
+  };
 
-        const index = Number(visible.target.dataset.index);
-        setActiveIndex(index);
+  const step = (delta) =>
+    select((index + delta + projects.length) % projects.length);
 
-        // 🔥 unlock after frame settles
-        requestAnimationFrame(() => {
-          ticking.current = false;
-        });
-      },
-      {
-        threshold: 0.2,
-      },
-    );
+  const onTabKey = (event) => {
+    if (event.key === "ArrowRight") step(1);
+    else if (event.key === "ArrowLeft") step(-1);
+    else return;
+    event.preventDefault();
+  };
 
-    articleRefs.current.forEach((node) => {
-      if (node) observer.observe(node);
-    });
+  const onPointerMove = (event) => {
+    if (reduce || event.pointerType !== "mouse") return;
+    const box = event.currentTarget.getBoundingClientRect();
+    px.set((event.clientX - box.left) / box.width - 0.5);
+    py.set((event.clientY - box.top) / box.height - 0.5);
+  };
 
-    return () => observer.disconnect();
-  }, []);
+  const resetPointer = () => {
+    px.set(0);
+    py.set(0);
+  };
+
+  const shift = reduce ? 0 : 36;
 
   return (
-    <div className={styles.projectShowcase}>
-      <div className={styles.projectArticles}>
-        {projects.map((project, index) => (
-          <article
-            key={project.id}
-            ref={(node) => {
-              articleRefs.current[index] = node;
-            }}
-            data-index={index}
-            className={`${styles.projectArticle} ${
-              activeIndex === index ? styles.projectArticleActive : ""
-            }`}
+    <div className={styles.work}>
+      <div
+        className={styles.tabs}
+        role="tablist"
+        aria-label="Projects"
+        onKeyDown={onTabKey}
+      >
+        {projects.map((item, i) => (
+          <button
+            key={item.id}
+            id={`tab-${item.id}`}
+            role="tab"
+            type="button"
+            aria-selected={i === index}
+            aria-controls="project-stage"
+            tabIndex={i === index ? 0 : -1}
+            className={styles.tab}
+            onClick={() => select(i)}
           >
-            <div className={styles.projectLeadRow}>
-              <span className={styles.projectIndex}>{project.index}</span>
-              <div>
-                <span className={styles.projectLabel}>{project.label}</span>
-                <h3>{project.name}</h3>
-              </div>
-            </div>
-
-            <p className={styles.projectHook}>{project.hook}</p>
-
-            <div className={styles.projectMetaRow}>
-              <span>{project.timeframe}</span>
-              <div className={styles.projectStack}>
-                {project.stack.map((item) => (
-                  <span key={item}>{item}</span>
-                ))}
-              </div>
-            </div>
-            {activeIndex === index && (
-              <div className={styles.architecturePanel}>
-                <span className={styles.projectVisualKicker}>
-                  Architecture view
-                </span>
-                <div className={styles.architectureFlow}>
-                  {project.architecture.map((item) => (
-                    <div key={item} className={styles.architectureNode}>
-                      {item}
-                    </div>
-                  ))}
-                </div>
-              </div>
+            <span className={styles.tabName}>{item.name}</span>
+            <span className={styles.tabMeta}>{item.timeframe}</span>
+            {i === index && (
+              <motion.span
+                layoutId="work-tab-line"
+                className={styles.tabLine}
+                transition={{ duration: reduce ? 0 : 0.4, ease: EASE }}
+              />
             )}
-            <div className={styles.storyBlock}>
-              <span>Problem</span>
-              <ul>
-                {project.problem.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div className={styles.storyBlock}>
-              <span>Thinking</span>
-              <ul>
-                {project.thinking.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div className={styles.storyBlock}>
-              <span>System</span>
-              <ul>
-                {project.system.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div className={styles.storyBlock}>
-              <span>Impact</span>
-              <ul>
-                {project.impact.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div className={styles.projectInsight}>{project.insight}</div>
-          </article>
+          </button>
         ))}
       </div>
 
-      <div className={styles.projectVisualRail}>
-        <div className={styles.projectVisualSticky}>
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeProject.id}
-              className={styles.projectVisualPanel}
-              initial={{ opacity: 0, y: 28, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -28, scale: 0.98 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      <Pager
+        index={index}
+        items={projects.map((item) => item.name)}
+        label="project"
+        hint={touched ? null : "Swipe the project or tap the arrows to see all six"}
+        onSelect={select}
+      />
+
+      <motion.div
+        ref={stageRef}
+        id="project-stage"
+        role="tabpanel"
+        aria-labelledby={`tab-${project.id}`}
+        className={styles.swipeArea}
+        drag={reduce ? false : "x"}
+        dragDirectionLock
+        dragSnapToOrigin
+        dragElastic={0.12}
+        onDragEnd={(_, info) => {
+          if (info.offset.x < -70) step(1);
+          else if (info.offset.x > 70) step(-1);
+        }}
+      >
+        <AnimatePresence mode="wait" initial={false} custom={direction}>
+          <motion.div
+            key={project.id}
+            className={styles.stage}
+            custom={direction}
+            initial={{ opacity: 0, x: direction * shift }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: direction * -shift }}
+            transition={{ duration: reduce ? 0 : 0.38, ease: EASE }}
+          >
+            <div
+              className={styles.visual}
+              onPointerMove={onPointerMove}
+              onPointerLeave={resetPointer}
             >
-              <div className={styles.projectVisualHeader}>
-                <div>
-                  <span className={styles.projectVisualKicker}>
-                    Live preview
-                  </span>
-                  <h4>{activeProject.name}</h4>
-                </div>
-                {activeProject.liveUrl ? (
-                  <Link
-                    href={activeProject.liveUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={styles.inlineAction}
+              <motion.div
+                className={styles.frame}
+                style={
+                  reduce
+                    ? undefined
+                    : { rotateX: tiltX, rotateY: tiltY, y: parallax }
+                }
+              >
+                <Image
+                  src={project.preview}
+                  alt={project.previewAlt}
+                  width={1600}
+                  height={1000}
+                  sizes="(min-width: 900px) 56vw, 92vw"
+                  className={styles.shot}
+                  priority={index === 0}
+                  draggable={false}
+                />
+              </motion.div>
+            </div>
+
+            <div className={styles.info}>
+              <div className={styles.titleRow}>
+                <h3 className={styles.name}>{project.name}</h3>
+                {project.status && (
+                  <span
+                    className={`${styles.status} ${
+                      project.status === "Rebuilding"
+                        ? styles.statusRebuild
+                        : styles.statusSoon
+                    }`}
                   >
-                    View live
-                  </Link>
-                ) : (
-                  <span className={styles.inlineMuted}>Case-study mode</span>
+                    <span className={styles.statusDot} aria-hidden="true" />
+                    {project.status}
+                  </span>
                 )}
               </div>
+              <p className={styles.tagline}>{project.tagline}</p>
 
-              <div className={styles.projectImageFrame}>
-                <Image
-                  src={activeProject.preview}
-                  alt={activeProject.previewAlt}
-                  width={1200}
-                  height={900}
-                  className={styles.projectPreviewImage}
-                  unoptimized
-                />
-              </div>
-
-              <div className={styles.projectMetricRow}>
-                {activeProject.metrics.map((metric) => (
-                  <div key={metric.label} className={styles.metricChip}>
-                    <strong>{metric.value}</strong>
-                    <span>{metric.label}</span>
+              <dl className={styles.metrics}>
+                {project.metrics.map((metric) => (
+                  <div key={metric.label} className={styles.metric}>
+                    <dt>{metric.label}</dt>
+                    <dd>{metric.value}</dd>
                   </div>
                 ))}
+              </dl>
+
+              <ul className={styles.stack} aria-label="Stack">
+                {project.stack.slice(0, 4).map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+                {project.stack.length > 4 && (
+                  <li className={styles.stackMore}>
+                    +{project.stack.length - 4}
+                  </li>
+                )}
+              </ul>
+
+              <div className={styles.actions}>
+                {project.liveUrl && (
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={styles.primary}
+                  >
+                    View live site
+                  </a>
+                )}
               </div>
-            </motion.div>
-          </AnimatePresence>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </motion.div>
+
+      <section
+        id="case-panel"
+        className={styles.case}
+        aria-label={`${project.name} case study`}
+      >
+        <div className={styles.caseTabs} role="group" aria-label="Case study part">
+          {CASE_TABS.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              aria-pressed={caseTab === item.key}
+              className={styles.caseTab}
+              onClick={() => setCaseTab(item.key)}
+            >
+              {item.label}
+              {caseTab === item.key && (
+                <motion.span
+                  layoutId="case-tab-pill"
+                  className={styles.casePill}
+                  transition={{ duration: reduce ? 0 : 0.35, ease: EASE }}
+                />
+              )}
+            </button>
+          ))}
         </div>
-      </div>
+        <ul key={`${project.id}-${caseTab}`} className={styles.caseList}>
+          {caseContent(project, caseTab).map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

@@ -6,7 +6,9 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 // Until you add a domain, Resend lets you send FROM onboarding@resend.dev
 // but you must receive AT your real email.
 const FROM = "Portfolio Contact <onboarding@resend.dev>";
-const TO = "bhavaninehra@gmail.com"; // your inbox
+// Resend test mode only delivers to the account owner's address.
+// Switch back to bhavaninehra@gmail.com after verifying a domain.
+const TO = "jaybhawaninehra@gmail.com";
 
 export async function POST(request) {
   try {

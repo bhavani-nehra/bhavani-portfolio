@@ -1,20 +1,19 @@
-import { Fraunces, IBM_Plex_Mono, Sora } from "next/font/google";
+import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 
-export const displayFont = Fraunces({
+export const displayFont = Bricolage_Grotesque({
   subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
 });
 
-export const bodyFont = Sora({
+export const bodyFont = Geist({
   subsets: ["latin"],
   variable: "--font-body",
   display: "swap",
 });
 
-export const monoFont = IBM_Plex_Mono({
+export const monoFont = Geist_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
   variable: "--font-mono",
   display: "swap",
 });
