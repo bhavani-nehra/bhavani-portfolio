@@ -1,20 +1,7 @@
-import { Resend } from "resend";
-
-const resend = new Resend(process.env.RESEND_API_KEY);
-
-// Change this to your verified Resend sender domain/email.
-// Until you add a domain, Resend lets you send FROM onboarding@resend.dev
-// but you must receive AT your real email.
-const FROM = "Portfolio Contact <onboarding@resend.dev>";
-// Resend test mode only delivers to the account owner's address.
-// Switch back to bhavaninehra@gmail.com after verifying a domain.
-const TO = "jaybhawaninehra@gmail.com";
-
 export async function POST(request) {
   try {
     const { name, email, company, message } = await request.json();
 
-    // Basic server-side validation
     if (!name?.trim() || !message?.trim()) {
       return Response.json(
         { error: "Name and message are required." },
@@ -22,23 +9,54 @@ export async function POST(request) {
       );
     }
 
-    const { data, error } = await resend.emails.send({
-      from: FROM,
-      to: TO,
-      reply_to: email, // no sender email collected — omit
-      subject: `Portfolio inquiry from ${name.trim()}`,
-      text: [
-        company ? `Company / project: ${company.trim()}` : "",
-        "",
-        "Message:",
-        message.trim(),
-        "",
-        `From: ${name.trim()} (${email})`,
-      ]
-        .filter((line, i, arr) => !(line === "" && arr[i - 1] === ""))
-        .join("\n"),
-      // Optional: rich HTML version
-      html: `
+    const apiKey = process.env.BREVO_API_KEY;
+    const senderEmail = process.env.BREVO_SENDER_EMAIL;
+    const toEmail = process.env.BREVO_TO_EMAIL || "jaybhawaninehra@gmail.com";
+
+    if (!apiKey) {
+      console.error("[Brevo config error]", "BREVO_API_KEY is not configured.");
+      return Response.json(
+        { error: "Email service is not configured." },
+        { status: 500 },
+      );
+    }
+
+    if (!senderEmail) {
+      console.error("[Brevo config error]", "BREVO_SENDER_EMAIL is not configured.");
+      return Response.json(
+        { error: "Email sender is not configured." },
+        { status: 500 },
+      );
+    }
+
+    const text = [
+      company ? `Company / project: ${company.trim()}` : "",
+      "",
+      "Message:",
+      message.trim(),
+      "",
+      `From: ${name.trim()} (${email || "No email provided"})`,
+    ]
+      .filter((line, i, arr) => !(line === "" && arr[i - 1] === ""))
+      .join("\n");
+
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "api-key": apiKey,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        sender: {
+          name: process.env.BREVO_SENDER_NAME || "Portfolio Contact",
+          email: senderEmail,
+        },
+        to: [{ email: toEmail }],
+        replyTo: email?.trim() ? { email: email.trim(), name: name.trim() } : undefined,
+        subject: `Portfolio inquiry from ${name.trim()}`,
+        textContent: text,
+        htmlContent: `
         <div style="font-family:sans-serif;max-width:560px;margin:0 auto;color:#0d1729">
           <h2 style="margin:0 0 1rem;font-size:1.4rem">
             New message from <span style="color:#c9a84c">${escHtml(name)}</span>
@@ -59,15 +77,21 @@ ${
 }          <hr style="margin:1.5rem 0;border:none;border-top:1px solid #e4dccb"/>
           <p style="color:#888;font-size:0.8rem">Sent via bhavani-portfolio contact form</p>
         </div>
-      `,
+        `,
+      }),
     });
 
-    if (error) {
-      console.error("[Resend error]", error);
-      return Response.json({ error: error.message }, { status: 500 });
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      console.error("[Brevo error]", data);
+      return Response.json(
+        { error: data?.message || "Brevo failed to send the email." },
+        { status: 502 },
+      );
     }
 
-    return Response.json({ id: data?.id }, { status: 200 });
+    return Response.json({ id: data?.messageId }, { status: 200 });
   } catch (err) {
     console.error("[contact route error]", err);
     return Response.json({ error: "Internal server error." }, { status: 500 });
