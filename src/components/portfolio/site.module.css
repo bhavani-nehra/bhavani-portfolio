@@ -24,14 +24,14 @@
 }
 
 .primary {
-  background: var(--accent-gold);
-  color: var(--ink);
-  border: 1px solid var(--accent-gold);
+  background: var(--accent-pop);
+  color: var(--accent-text);
+  border: 1px solid var(--accent-pop);
 }
 
 .primary:hover {
   transform: translateY(-2px);
-  background: #f7d68e;
+  background: var(--accent-pop-hover);
 }
 
 .ghost {
@@ -383,10 +383,11 @@
   padding: 0.6rem 1rem;
   border-radius: 0.9rem;
   border: 1px solid var(--line-strong);
-  background: transparent;
-  color: var(--text-muted);
+  background: var(--tab-bg);
+  color: var(--text);
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 650;
+  box-shadow: 0 2px 7px -5px var(--shadow-c);
   cursor: pointer;
   transition: background-color 180ms ease, color 180ms ease,
     border-color 180ms ease;
@@ -395,12 +396,14 @@
 .skillTab:hover {
   border-color: var(--line-hover);
   color: var(--text);
+  background: var(--hover);
 }
 
 .skillTab[aria-selected="true"] {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--bg);
+  background: var(--accent-pop);
+  border-color: var(--accent-pop);
+  color: var(--tab-selected-text);
+  box-shadow: 0 4px 12px -5px var(--accent-pop);
 }
 
 .skillList {
@@ -605,7 +608,7 @@
   }
 
   .skillTabs {
-    grid-template-columns: repeat(4, max-content);
+    grid-template-columns: repeat(3, max-content);
   }
 
   .skillRow {
@@ -616,6 +619,10 @@
 }
 
 @media (min-width: 900px) {
+  .skillTabs {
+    grid-template-columns: repeat(5, max-content);
+  }
+
   .board .boardHead {
     display: flex;
     position: relative;
@@ -1091,6 +1098,11 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
+  background:
+    radial-gradient(ellipse 62% 46% at 14% 8%, var(--hero-mesh-a), transparent 100%),
+    radial-gradient(ellipse 56% 48% at 86% 34%, var(--hero-mesh-b), transparent 100%),
+    radial-gradient(ellipse 58% 42% at 52% 92%, var(--hero-mesh-c), transparent 100%),
+    var(--bg);
 }
 
 .aurora {
@@ -1159,7 +1171,7 @@
   );
   -webkit-mask-image: radial-gradient(circle, transparent 18%, #000 38%, transparent 70%);
   mask-image: radial-gradient(circle, transparent 18%, #000 38%, transparent 70%);
-  opacity: 0.5;
+  opacity: 0.34;
   animation: sweepSpin 60s linear infinite;
   will-change: transform;
 }

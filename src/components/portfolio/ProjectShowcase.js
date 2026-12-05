@@ -88,35 +88,41 @@ export function ProjectShowcase({ projects }) {
 
   return (
     <div className={styles.work}>
-      <div
-        className={styles.tabs}
-        role="tablist"
-        aria-label="Projects"
-        onKeyDown={onTabKey}
-      >
-        {projects.map((item, i) => (
-          <button
-            key={item.id}
-            id={`tab-${item.id}`}
-            role="tab"
-            type="button"
-            aria-selected={i === index}
-            aria-controls="project-stage"
-            tabIndex={i === index ? 0 : -1}
-            className={styles.tab}
-            onClick={() => select(i)}
-          >
-            <span className={styles.tabName}>{item.name}</span>
-            <span className={styles.tabMeta}>{item.timeframe}</span>
-            {i === index && (
-              <motion.span
-                layoutId="work-tab-line"
-                className={styles.tabLine}
-                transition={{ duration: reduce ? 0 : 0.4, ease: EASE }}
-              />
-            )}
-          </button>
-        ))}
+      <div className={styles.switchBar}>
+        <div className={styles.switchPrompt}>
+          <strong>Explore all {projects.length} projects</strong>
+          <span>Select a project to switch the featured case study</span>
+        </div>
+        <div
+          className={styles.tabs}
+          role="tablist"
+          aria-label="Projects"
+          onKeyDown={onTabKey}
+        >
+          {projects.map((item, i) => (
+            <button
+              key={item.id}
+              id={`tab-${item.id}`}
+              role="tab"
+              type="button"
+              aria-selected={i === index}
+              aria-controls="project-stage"
+              tabIndex={i === index ? 0 : -1}
+              className={styles.tab}
+              onClick={() => select(i)}
+            >
+              <span className={styles.tabName}>{item.name}</span>
+              <span className={styles.tabMeta}>{item.timeframe}</span>
+              {i === index && (
+                <motion.span
+                  layoutId="work-tab-line"
+                  className={styles.tabLine}
+                  transition={{ duration: reduce ? 0 : 0.4, ease: EASE }}
+                />
+              )}
+            </button>
+          ))}
+        </div>
       </div>
 
       <Pager

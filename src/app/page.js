@@ -105,8 +105,16 @@ export default function Home() {
       </section>
 
       {/* ─── EXPERIENCE ───────────────────────────────────────── */}
-      <section id="experience" className={work.sec} aria-label="Experience">
+      <section id="experience" className={work.sec} aria-labelledby="experience-title">
         <div className={work.inner}>
+          <Reveal className={work.head}>
+            <h2 id="experience-title" className={work.title}>
+              Experience across products, client teams and classrooms.
+            </h2>
+            <p className={work.lede}>
+              Explore the roles, responsibilities and outcomes behind each project.
+            </p>
+          </Reveal>
           <ExperienceExplorer roles={experience} />
           <div className={site.eduWrap}>
             <h3>Education</h3>

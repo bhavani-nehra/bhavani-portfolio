@@ -151,6 +151,34 @@
   display: none;
 }
 
+.switchBar {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1rem;
+  border: 1px solid var(--line-mid);
+  border-radius: 1.1rem;
+  background: var(--bg-raise);
+  box-shadow: 0 12px 30px -24px var(--shadow-c);
+}
+
+.switchPrompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.switchPrompt strong {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.switchPrompt span {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
 .tab,
 .roleTab {
   position: relative;
@@ -158,12 +186,12 @@
   display: grid;
   gap: 0.15rem;
   min-height: 3.25rem;
-  padding: 0.7rem 0.95rem 0.9rem;
+  padding: 0.7rem 0.95rem;
   text-align: left;
-  color: var(--text-faint);
-  background: none;
-  border: 0;
-  border-radius: 0.6rem 0.6rem 0 0;
+  color: var(--text);
+  background: var(--tab-bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 0.75rem;
   cursor: pointer;
   transition: color 200ms ease, background-color 200ms ease;
 }
@@ -172,11 +200,15 @@
 .roleTab:hover {
   color: var(--text);
   background: var(--hover);
+  border-color: var(--line-hover);
 }
 
 .tab[aria-selected="true"],
 .roleTab[aria-selected="true"] {
-  color: var(--text);
+  color: var(--tab-selected-text);
+  background: var(--accent-pop);
+  border-color: var(--accent-pop);
+  box-shadow: 0 4px 12px -5px var(--accent-pop);
 }
 
 .tabName,
@@ -194,15 +226,14 @@
   white-space: nowrap;
 }
 
+.tab[aria-selected="true"] .tabMeta,
+.roleTab[aria-selected="true"] .roleYear {
+  color: var(--tab-selected-muted);
+}
+
 .tabLine,
 .roleLine {
-  position: absolute;
-  left: 0.95rem;
-  right: 0.95rem;
-  bottom: -1px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--accent-ui);
+  display: none;
 }
 
 /* ── Work stage ──────────────────────────────────────────── */
@@ -412,14 +443,14 @@
 }
 
 .primary {
-  background: var(--accent-gold);
-  color: var(--ink);
-  border: 1px solid var(--accent-gold);
+  background: var(--accent-pop);
+  color: var(--accent-text);
+  border: 1px solid var(--accent-pop);
 }
 
 .primary:hover {
   transform: translateY(-2px);
-  background: #f7d68e;
+  background: var(--accent-pop-hover);
 }
 
 .ghost {
@@ -766,9 +797,14 @@
   .tabs,
   .roleTabs {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-    border-bottom: 1px solid var(--line);
+    gap: 0.35rem;
+    width: 100%;
+    padding: 0.3rem;
+    border: 1px solid var(--line-mid);
+    border-radius: 0.95rem;
+    background: var(--surface);
+    overflow-x: auto;
+    scrollbar-width: thin;
   }
 }
 

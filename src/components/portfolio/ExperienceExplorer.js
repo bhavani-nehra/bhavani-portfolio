@@ -29,29 +29,35 @@ export function ExperienceExplorer({ roles }) {
 
   return (
     <div className={styles.roles}>
-      <div className={styles.roleTabs} role="tablist" aria-label="Roles" onKeyDown={onKey}>
-        {roles.map((item, i) => (
-          <button
-            key={item.company}
-            role="tab"
-            type="button"
-            aria-selected={i === index}
-            aria-controls="role-panel"
-            tabIndex={i === index ? 0 : -1}
-            className={styles.roleTab}
-            onClick={() => pick(i)}
-          >
-            <span className={styles.roleYear}>{item.year}</span>
-            <span className={styles.roleCompany}>{item.short}</span>
-            {i === index && (
-              <motion.span
-                layoutId="role-tab-line"
-                className={styles.roleLine}
-                transition={{ duration: reduce ? 0 : 0.4, ease: EASE }}
-              />
-            )}
-          </button>
-        ))}
+      <div className={styles.switchBar}>
+        <div className={styles.switchPrompt}>
+          <strong>Explore all {roles.length} roles</strong>
+          <span>Select a role to switch the experience details</span>
+        </div>
+        <div className={styles.roleTabs} role="tablist" aria-label="Roles" onKeyDown={onKey}>
+          {roles.map((item, i) => (
+            <button
+              key={item.company}
+              role="tab"
+              type="button"
+              aria-selected={i === index}
+              aria-controls="role-panel"
+              tabIndex={i === index ? 0 : -1}
+              className={styles.roleTab}
+              onClick={() => pick(i)}
+            >
+              <span className={styles.roleYear}>{item.year}</span>
+              <span className={styles.roleCompany}>{item.short}</span>
+              {i === index && (
+                <motion.span
+                  layoutId="role-tab-line"
+                  className={styles.roleLine}
+                  transition={{ duration: reduce ? 0 : 0.4, ease: EASE }}
+                />
+              )}
+            </button>
+          ))}
+        </div>
       </div>
 
       <Pager
